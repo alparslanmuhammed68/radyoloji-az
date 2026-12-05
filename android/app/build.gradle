@@ -1,0 +1,52 @@
+plugins {
+    id 'com.android.application'
+}
+
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
+
+android {
+    namespace 'com.alparslan.radyolojiaz'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.alparslan.radyolojiaz'
+        minSdk 26
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.${runNumber}"
+    }
+
+    signingConfigs {
+        // Anahtar depoda tutulmaz: GitHub Secrets'tan derleme sirasinda gelir.
+        app {
+            storeFile file(System.getenv('KEYSTORE_PATH') ?: 'radyolojiaz.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD')
+            keyAlias 'radyolojiaz'
+            keyPassword System.getenv('KEYSTORE_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.app
+        }
+        debug {
+            signingConfig signingConfigs.app
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.12.1'
+}

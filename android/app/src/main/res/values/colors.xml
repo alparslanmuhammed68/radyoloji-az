@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_bg">#FFC93C</color>
+    <color name="ic_tile">#7B5CFF</color>
+    <color name="sky">#8FE3F2</color>
+    <color name="sand">#FFF2BF</color>
+    <color name="night">#141C46</color>
+    <color name="night2">#3B1D4E</color>
+</resources>
