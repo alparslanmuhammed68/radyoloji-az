@@ -416,14 +416,15 @@ function useSets(list){
 }
 async function loadSets(manual){
   const got={};for(const x of LS.get('raz-sets',[]))if(x&&idOk(x.id))got[x.id]=x;
-  const pull=async base=>{
+  const recent=id=>(Date.now()-dayOf(id).getTime())<30*864e5;
+  const pull=async(base,fresh)=>{
     const r=await fetch(base+'index.json',{cache:'no-store'});if(!r.ok)throw 0;
     const idx=await r.json();
-    for(const id of (idx.sets||[]).filter(idOk)){if(got[id])continue;try{const q=await fetch(base+id+'.json',{cache:'no-store'});if(q.ok){const d=await q.json();got[id]={...d,id}}}catch(e){}}
+    for(const id of (idx.sets||[]).filter(idOk)){if(got[id]&&!(fresh&&recent(id)))continue;try{const q=await fetch(base+id+'.json',{cache:'no-store'});if(q.ok){const d=await q.json();got[id]={...d,id}}}catch(e){}}
   };
   try{await pull('sets/')}catch(e){}
   const before=Object.keys(got).length;let online=false;
-  if(!REPO.includes('__')){try{await pull(`https://raw.githubusercontent.com/${REPO}/main/sets/`);online=true}catch(e){}}
+  if(!REPO.includes('__')){try{await pull(`https://raw.githubusercontent.com/${REPO}/main/sets/`,true);online=true}catch(e){}}
   const list=Object.values(got);LS.set('raz-sets',list);useSets(list);
   if(manual)toast(!online?'İnternete bağlanılamadı':list.length>before?'Yeni set geldi':'Yeni set yok, Claude sabah ekler');
 }
