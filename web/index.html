@@ -34,6 +34,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--grape);outline-
 .card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .stat strong,.end .big,.score,.prog,.secs,.fb h3{font-variant-numeric:lining-nums tabular-nums}
 .toast:not(.on){visibility:hidden}
+[hidden]{display:none!important}
+.fb h3 .pts{font:700 .8em var(--fb);color:#bff0df;margin-left:6px;vertical-align:.08em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -59,7 +61,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--grape);outline-
 .icon{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);display:grid;place-items:center;color:var(--soft);flex:none}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .stat{padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line)}
-.stat span{display:block;font-size:13px;color:var(--soft)}.stat strong{font:600 clamp(22px,5vw,30px) var(--fd);color:#f3e2bb;white-space:nowrap}
+.stat span{display:block;font-size:13px;color:var(--soft)}.stat strong{font:700 clamp(20px,4.6vw,26px) var(--fb);color:#f3e2bb;white-space:nowrap}
 .today{padding:clamp(18px,4vw,28px);position:relative;overflow:hidden}
 .today h2{font-size:clamp(28px,6vw,40px);margin:4px 0 6px}
 .today .date{color:var(--sun);font-weight:600;font-size:14px}
@@ -91,6 +93,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--grape);outline-
     <div class="stat"><span>Oynanan set</span><strong id="stPlayed">0</strong></div>
   </div>
   <div class="card today" id="today"><p class="empty">Sorular yükleniyor…</p></div>
+  <div class="card lb" id="lb" hidden>
+    <h3>Skor tablosu</h3>
+    <p class="rule">Her setin yalnızca ilk denemesi sıralamaya girer.</p>
+    <div id="lbMe"></div>
+    <div class="tabs" role="tablist"><button data-tab="set" role="tab" aria-selected="true">Bugünün seti</button><button data-tab="all" role="tab" aria-selected="false">Tüm zamanlar</button></div>
+    <div id="lbList"></div>
+  </div>
   <div class="arch"><h3>Set arşivi</h3><div id="archive"><p class="note">Henüz kayıtlı set yok.</p></div></div>
 </section>
 
@@ -193,7 +202,7 @@ button{text-transform:uppercase;letter-spacing:.035em}
 
 <style>
 .end{text-align:center;padding:clamp(22px,5vw,36px)}
-.end .big{font:600 clamp(56px,14vw,88px) var(--fd);color:#f0d9a6;line-height:1;margin:10px 0 4px}
+.end .big{font:700 clamp(52px,13vw,80px) var(--fb);letter-spacing:-.02em;color:#f0d9a6;line-height:1;margin:10px 0 4px}
 .end .rec{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;background:rgba(216,178,106,.18);color:#f3e2bb;font-weight:700;box-shadow:inset 0 0 0 1px rgba(216,178,106,.6)}
 .end .row{justify-content:center;margin-top:20px}
 .modal{position:fixed;inset:0;background:rgba(3,7,14,.7);display:none;place-items:center;z-index:5;padding:16px}
@@ -203,6 +212,29 @@ button{text-transform:uppercase;letter-spacing:.035em}
 .toast.on{transform:translate(-50%,0)}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:4;width:100%;height:100%}
 </style>
+<style>
+.lb{padding:clamp(18px,4vw,26px);margin-top:16px}
+.lb h3{font-size:26px;margin-bottom:6px}
+.lb .rule{font-size:13px;color:var(--soft);margin:0 0 10px}
+.tabs{display:flex;gap:6px;margin:10px 0 12px}
+.tabs button{flex:1;min-height:42px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-weight:700;font-size:13px;color:var(--soft)}
+.tabs button[aria-selected=true]{background:rgba(216,178,106,.16);color:#f3e2bb;border-color:rgba(216,178,106,.55)}
+.lbl{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.lbl li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}
+.lbl .rk{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.07);font-weight:700;font-variant-numeric:tabular-nums}
+.lbl li:nth-child(1) .rk{background:linear-gradient(180deg,#f0d9a6,#c99b4e);color:#1b1408}
+.lbl li:nth-child(2) .rk{background:linear-gradient(180deg,#e3e9f1,#aeb9c8);color:#121820}
+.lbl li:nth-child(3) .rk{background:linear-gradient(180deg,#e2a57a,#a7663c);color:#1b1008}
+.lbl .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.lbl .sc{font-weight:700;color:#f3e2bb;font-variant-numeric:lining-nums tabular-nums;text-align:right;white-space:nowrap}
+.lbl .sc small{display:block;font-size:12px;color:var(--soft);font-weight:500}
+.lbl li.me{border-color:rgba(142,201,255,.6);background:rgba(142,201,255,.08)}
+.namef{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:8px 0}
+.namef input{font:600 16px var(--fb);padding:10px 14px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink)}
+button.link{background:none;border:0;color:var(--sea);font-weight:700;text-transform:none;letter-spacing:0;padding:4px 2px;min-height:0;font-size:inherit}
+.lbrank{font-size:17px;margin:14px 0 0}.lbrank b{color:#f0d9a6;font-variant-numeric:lining-nums}
+.endlb{margin-top:16px;text-align:left}
+</style>
 <section id="end" class="screen">
   <div class="card end">
     <h2 id="endTitle">Tebrikler!</h2>
@@ -210,6 +242,7 @@ button{text-transform:uppercase;letter-spacing:.035em}
     <p id="endSub"></p>
     <span class="rec" id="endRec" hidden>Yeni rekor!</span>
     <div class="board" id="endBoard"></div>
+    <div class="endlb" id="endLb"></div>
     <div class="row">
       <button class="btn" id="home2">Ana sayfa</button>
       <button class="btn ghost" id="again">Tekrar oyna</button>
@@ -223,6 +256,7 @@ button{text-transform:uppercase;letter-spacing:.035em}
 <div class="toast" id="toast"></div>
 <canvas id="confetti"></canvas>
 
+<script src="config.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -322,7 +356,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.copy)copySet(b.dataset.copy);
   else if(b.dataset.dl)dlSet(b.dataset.dl);
   else if(b.id==='gen')generate(b);
-  else if(b.id==='refresh'){b.disabled=true;loadSets(true).finally(()=>{b.disabled=false})}
+  else if(b.id==='refresh'){b.disabled=true;loadSets(true).finally(()=>{b.disabled=false;renderLB()})}
 });
 async function togglePub(id){const s=sets.find(x=>x.id===id);if(!s)return;try{await db.doc('sets/'+id).update({published:!s.published});toast(s.published?'Yayın listesinden çıkarıldı':'Yayın listesine eklendi')}catch(e){toast('Kaydedilemedi')}}
 function setText(s){
@@ -402,7 +436,7 @@ function reveal(q,v,ok,pts,opts,sel){
   $('#combo').textContent=S.combo>=3?`seri x1,5 (${S.combo})`:'';
   $('#tile').className='tile '+(ok?'ok':'no');beep(ok);
   const fb=$('#fb');fb.className='fb on '+(ok?'good':'bad');
-  $('#fbH').textContent=ok?`Doğru! +${pts}`:v===null?'Süre doldu':'Olmadı';
+  $('#fbH').innerHTML=ok?`Doğru! <span class="pts">+${pts}</span>`:v===null?'Süre doldu':'Olmadı';
   $('#fbT').innerHTML=flapHTML(q.term||ansText(q))+`${ok?'':`Doğru cevap: <span class="term">${esc(ansText(q))}</span>. `}${esc(q.x||'')}`;
   $('#next').textContent=S.i+1<S.set.questions.length?'Devam':'Sonucu gör';
   setTimeout(()=>$('#next').focus({preventScroll:true}),50);
@@ -427,6 +461,7 @@ async function finish(){
   $('#endRec').hidden=!(rec&&prev);
   $('#endBoard').innerHTML=boardHTML(S.set,{answers:S.ans});
   show('end');if(c/n>=.5)confetti();
+  lbAfterGame(S.set.id,S.score,c,n);
   if(!db)return;
   const data={setId:S.set.id,best:Math.max(S.score,prev?.best||0),last:S.score,plays:(prev?.plays||0)+1,correct:rec?c:prev.correct,total:n,lastAt:new Date().toISOString(),answers:rec?S.ans:prev.answers};
   try{await db.doc('runs/'+S.set.id).set(data)}catch(e){toast('Skor kaydedilemedi')}
@@ -494,13 +529,110 @@ async function loadSets(manual){
   if(manual)toast(!online?'İnternete bağlanılamadı':list.length>before?'Yeni set geldi':'Yeni set yok, Claude sabah ekler');
 }
 
+
+/* ---------- skor tablosu: Firebase anonim giris + Firestore REST ---------- */
+const FB=(window.RAZ_CONFIG&&window.RAZ_CONFIG.firebase)||{};
+const LB_ON=!!(FB.apiKey&&FB.projectId);
+const FSB=()=>`https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FB.projectId)}/databases/(default)/documents`;
+let lbTab='set';
+async function fbAuth(){
+  let a=LS.get('raz-auth',null);
+  if(a&&a.exp>Date.now()+60000)return a;
+  if(a&&a.refresh){
+    const r=await fetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(FB.apiKey),{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(a.refresh)});
+    if(r.ok){const j=await r.json();a={uid:j.user_id,id:j.id_token,refresh:j.refresh_token,exp:Date.now()+(+j.expires_in)*1000};LS.set('raz-auth',a);return a}
+    if(r.status>=500)throw new Error('net');
+  }
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key='+encodeURIComponent(FB.apiKey),{method:'POST',headers:{'Content-Type':'application/json'},body:'{"returnSecureToken":true}'});
+  if(!r.ok)throw new Error('auth');
+  const j=await r.json();a={uid:j.localId,id:j.idToken,refresh:j.refreshToken,exp:Date.now()+(+j.expiresIn)*1000};LS.set('raz-auth',a);return a;
+}
+const fsVal=v=>typeof v==='number'?{integerValue:String(Math.round(v))}:v instanceof Date?{timestampValue:v.toISOString()}:{stringValue:String(v)};
+const fsFields=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,fsVal(v)]));
+const fsRead=d=>{const f=d.fields||{},o={};for(const k in f){const x=f[k];o[k]=x.integerValue!=null?+x.integerValue:(x.stringValue??x.timestampValue??null)}o.id=String(d.name||'').split('/').pop();return o};
+async function fsReq(path,opt){const a=await fbAuth();return fetch(FSB()+path,{...opt,headers:{'Content-Type':'application/json',Authorization:'Bearer '+a.id}})}
+async function lbQuery(parent,col,field){
+  const r=await fsReq(parent+':runQuery',{method:'POST',body:JSON.stringify({structuredQuery:{from:[{collectionId:col}],orderBy:[{field:{fieldPath:field},direction:'DESCENDING'}],limit:30}})});
+  if(!r.ok)throw new Error('q');
+  return (await r.json()).filter(x=>x.document).map(x=>fsRead(x.document));
+}
+async function lbPlayer(){
+  const name=LS.get('raz-name','');if(!LB_ON||!name)return;
+  const firsts=LS.get('raz-firsts',{}),sent=LS.get('raz-sent',{}),ids=Object.keys(sent);
+  const total=ids.reduce((s,k)=>s+(firsts[k]?.score||0),0);
+  const a=await fbAuth(),mask=['name','total','sets','at'].map(k=>'updateMask.fieldPaths='+k).join('&');
+  const r=await fsReq(`/players/${a.uid}?${mask}`,{method:'PATCH',body:JSON.stringify({fields:fsFields({name,total,sets:ids.length,at:new Date()})})});
+  if(!r.ok)throw new Error('p');
+}
+async function lbSubmit(id){
+  const f=LS.get('raz-firsts',{})[id],name=LS.get('raz-name','');
+  if(!f||!name||!idOk(id))return;
+  const a=await fbAuth();
+  const r=await fsReq(`/boards/${id}/scores?documentId=${a.uid}`,{method:'POST',body:JSON.stringify({fields:fsFields({name,score:f.score,correct:f.correct,total:f.total,at:new Date()})})});
+  if(!r.ok&&r.status!==409&&r.status!==403)throw new Error('w');
+  const sent=LS.get('raz-sent',{});sent[id]=1;LS.set('raz-sent',sent);
+  await lbPlayer();
+}
+async function lbSync(){
+  if(!LB_ON||!LS.get('raz-name',''))return;
+  const firsts=LS.get('raz-firsts',{}),sent=LS.get('raz-sent',{});
+  for(const id of Object.keys(firsts))if(!sent[id]){try{await lbSubmit(id)}catch(e){return}}
+}
+function setName(v){
+  v=String(v||'').trim().replace(/\s+/g,' ').slice(0,20);
+  if(v.length<2){toast('Takma ad en az 2 karakter olmalı');return false}
+  LS.set('raz-name',v);lbPlayer().catch(()=>{});return true;
+}
+function nameForm(fid){return `<form class="namef" id="${fid}"><input id="${fid}In" maxlength="20" placeholder="Takma adını yaz" autocomplete="nickname" aria-label="Takma ad"><button class="btn" type="submit">Kaydet</button></form>`}
+async function renderLB(){
+  const box=$('#lb');if(!box)return;
+  if(!LB_ON){box.hidden=true;return}
+  box.hidden=false;
+  const name=LS.get('raz-name','');
+  $('#lbMe').innerHTML=name?`<p class="note" style="margin:0 0 4px">Takma adın: <b>${esc(name)}</b> · <button class="link" id="lbRename" type="button">Değiştir</button></p>`:`<p class="note" style="margin:0">Sıralamaya girmek için bir takma ad seç.</p>${nameForm('lbName')}`;
+  const nf=$('#lbName');if(nf)nf.onsubmit=e=>{e.preventDefault();if(setName($('#lbNameIn').value)){lbSync().finally(renderLB)}};
+  const cur=sets.find(s=>s.id===today())||sets[0];
+  const list=$('#lbList');list.innerHTML='<p class="note">Yükleniyor…</p>';
+  try{
+    const rows=lbTab==='set'?(cur?await lbQuery('/boards/'+cur.id,'scores','score'):[]):await lbQuery('','players','total');
+    const me=(LS.get('raz-auth',{})||{}).uid;
+    const head=lbTab==='set'&&cur?`<p class="note" style="margin:0 0 8px">${esc(fmt(cur.id))} · ${esc(cur.title||'')}</p>`:'';
+    list.innerHTML=head+(rows.length?`<ol class="lbl">${rows.map((r,i)=>`<li class="${r.id===me?'me':''}"><span class="rk">${i+1}</span><span class="nm">${esc(r.name)}</span><span class="sc">${fmtN(lbTab==='set'?r.score:r.total)}<small>${lbTab==='set'?`${esc(r.correct)}/${esc(r.total)} doğru`:`${esc(r.sets)} set`}</small></span></li>`).join('')}</ol>`:'<p class="note">Henüz skor yok. İlk sen ol!</p>');
+  }catch(e){list.innerHTML='<p class="note">Skor tablosuna bağlanılamadı. İnternet bağlantını kontrol et.</p>'}
+}
+function lbAfterGame(id,score,c,n){
+  const el=$('#endLb');if(!el)return;
+  if(!LB_ON){el.innerHTML='';return}
+  const firsts=LS.get('raz-firsts',{});
+  if(firsts[id]){el.innerHTML='<p class="note">Bu setteki ilk denemen sıralamaya yazılmıştı; tekrar oyunlar sıralamayı değiştirmez.</p>';return}
+  firsts[id]={score,correct:c,total:n};LS.set('raz-firsts',firsts);
+  lbEndUI(id);
+}
+function lbEndUI(id){
+  const el=$('#endLb');
+  if(!LS.get('raz-name','')){
+    el.innerHTML='<p class="note" style="margin:0">Skorunu sıralamaya göndermek için bir takma ad seç.</p>'+nameForm('endName');
+    $('#endName').onsubmit=e=>{e.preventDefault();if(setName($('#endNameIn').value))lbEndUI(id)};return;
+  }
+  el.innerHTML='<p class="note">Skor tablosuna gönderiliyor…</p>';
+  lbSubmit(id).then(async()=>{
+    const rows=await lbQuery('/boards/'+id,'scores','score'),me=(LS.get('raz-auth',{})||{}).uid,i=rows.findIndex(r=>r.id===me);
+    el.innerHTML=`<p class="lbrank">${i>=0?`Bu setin sıralamasında <b>${i+1}.</b> sıradasın (${rows.length} oyuncu).`:'Skorun gönderildi.'}</p>`;
+    renderLB();
+  }).catch(()=>{el.innerHTML='<p class="note">Şu an bağlanılamadı; skorun kayıtlı, internet gelince gönderilecek.</p>'});
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-tab]');
+  if(t){lbTab=t.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===t)));renderLB()}
+  if(e.target.id==='lbRename'){LS.set('raz-name','');renderLB()}
+});
 window.appBack=()=>{
   if($('#modal').classList.contains('on')){$('#mNo').click();return true}
   if($('#play').classList.contains('on')){$('#quit').click();return true}
   if($('#end').classList.contains('on')){$('#home2').click();return true}
   return false;
 };
-loadSets(false);
+loadSets(false).then(()=>{if(LB_ON){renderLB();lbSync()}});
 }
 </script>
 </body>

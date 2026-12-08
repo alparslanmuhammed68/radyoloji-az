@@ -29,3 +29,13 @@ Anahtar depoda tutulmaz. Derleme için deponun **Settings → Secrets and variab
 - `KEYSTORE_PASSWORD`: anahtar şifresi
 
 Anahtar dosyasının yedeği sahibinde durur. Kaybolursa sonraki sürümler eskisinin üzerine kurulamaz.
+
+## Skor tablosu (Firebase)
+
+- `web/config.js` içine Firebase web uygulamasının `apiKey` ve `projectId` değerleri yazılır (gizli değildir). İstenirse GitHub deposunda **Settings → Secrets and variables → Actions → Variables** altında `FIREBASE_API_KEY` ve `FIREBASE_PROJECT_ID` tanımlanabilir; derleme bunları kullanır.
+- Güvenlik kuralları: `firebase/firestore.rules` (Firebase konsolunda Firestore → Kurallar sekmesine yapıştırılır).
+- Gizlilik politikası: `PRIVACY.md`
+
+## Play Store
+
+Her derleme, Releases sayfasına hem `RadyolojiAZ.apk` (doğrudan kurulum) hem de `RadyolojiBilgiYarismasi.aab` (Play Console yüklemesi) koyar. Mağaza görselleri ve metinleri `store/` klasöründedir.

@@ -6,12 +6,12 @@ def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1') as Integer
 
 android {
     namespace 'com.alparslan.radyolojiaz'
-    compileSdk 35
+    compileSdk 36
 
     defaultConfig {
         applicationId 'com.alparslan.radyolojiaz'
         minSdk 26
-        targetSdk 34
+        targetSdk 36
         versionCode runNumber
         versionName "1.${runNumber}"
     }

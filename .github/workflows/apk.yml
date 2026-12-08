@@ -28,11 +28,15 @@ jobs:
           gradle-version: '8.14.3'
 
       - name: Oyun dosyalarini uygulamaya kopyala
+        env:
+          FIREBASE_API_KEY: ${{ vars.FIREBASE_API_KEY }}
+          FIREBASE_PROJECT_ID: ${{ vars.FIREBASE_PROJECT_ID }}
         run: |
           A=android/app/src/main/assets/web
           rm -rf "$A" && mkdir -p "$A"
           cp -r web/. "$A"/
           cp -r sets "$A"/sets
+          if [ -n "$FIREBASE_API_KEY" ]; then printf 'window.RAZ_CONFIG={firebase:{apiKey:"%s",projectId:"%s"}};\n' "$FIREBASE_API_KEY" "$FIREBASE_PROJECT_ID" > "$A"/config.js; fi
           sed -i "s#__REPO__#${GITHUB_REPOSITORY}#" "$A"/index.html
 
       - name: Imza anahtarini hazirla
@@ -51,7 +55,7 @@ jobs:
         working-directory: android
         env:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-        run: gradle assembleRelease --no-daemon --stacktrace
+        run: gradle assembleRelease bundleRelease --no-daemon --stacktrace
 
       - name: Anahtari sil
         if: always()
@@ -62,7 +66,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk RadyolojiAZ.apk
-          gh release create "v1.${GITHUB_RUN_NUMBER}" RadyolojiAZ.apk \
+          cp android/app/build/outputs/bundle/release/app-release.aab RadyolojiBilgiYarismasi.aab
+          gh release create "v1.${GITHUB_RUN_NUMBER}" RadyolojiAZ.apk RadyolojiBilgiYarismasi.aab \
             --title "Radyoloji A-Z v1.${GITHUB_RUN_NUMBER}" \
-            --notes "Telefondan bu sayfayi acip RadyolojiAZ.apk dosyasini indir ve kur." \
+            --notes "RadyolojiAZ.apk: telefona dogrudan kurulum. RadyolojiBilgiYarismasi.aab: Google Play Console yuklemesi." \
             --latest

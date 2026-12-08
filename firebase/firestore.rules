@@ -1,0 +1,51 @@
+rules_version = '2';
+
+// Radyoloji Bilgi Yarışması skor tablosu kuralları.
+// Herkes sıralamayı okuyabilir; her oyuncu yalnızca kendi kaydını yazabilir.
+// Bir setin skoru yalnızca bir kez yazılır (ilk deneme), sonradan değiştirilemez.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function validName(n) {
+      return n is string && n.size() >= 2 && n.size() <= 20;
+    }
+
+    match /players/{uid} {
+      allow read: if true;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'total', 'sets', 'at'])
+        && validName(request.resource.data.name)
+        && request.resource.data.total is int
+        && request.resource.data.total >= 0
+        && request.resource.data.total <= 20000000
+        && request.resource.data.sets is int
+        && request.resource.data.sets >= 0
+        && request.resource.data.sets <= 100000;
+      allow delete: if false;
+    }
+
+    match /boards/{setId}/scores/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && request.auth.uid == uid
+        && setId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[0-9]+)?$')
+        && request.resource.data.keys().hasOnly(['name', 'score', 'correct', 'total', 'at'])
+        && validName(request.resource.data.name)
+        && request.resource.data.score is int
+        && request.resource.data.score >= 0
+        && request.resource.data.score <= 16000
+        && request.resource.data.correct is int
+        && request.resource.data.correct >= 0
+        && request.resource.data.correct <= 26
+        && request.resource.data.total is int
+        && request.resource.data.total >= 1
+        && request.resource.data.total <= 26;
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
