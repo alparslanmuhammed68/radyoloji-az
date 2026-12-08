@@ -32,7 +32,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--grape);outline-
 .btn{min-height:48px;padding:10px 24px;border-radius:14px;font:600 16px var(--fb);letter-spacing:.01em;background:linear-gradient(180deg,#ecd29a,#c99b4e);color:#1b1408;border:1px solid rgba(255,230,180,.55);box-shadow:0 10px 24px rgba(201,155,78,.22),inset 0 1px 0 rgba(255,255,255,.45);transition:transform .12s,box-shadow .2s,filter .2s}
 .btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(2px);box-shadow:0 4px 10px rgba(201,155,78,.2)}.btn.ghost{background:rgba(255,255,255,.04);color:var(--ink);border:1px solid var(--line);box-shadow:none}.btn[disabled]{opacity:.5;cursor:default}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.065),rgba(255,255,255,.02));border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.06);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.stat strong,.end .big,.score,.prog,.secs{font-variant-numeric:lining-nums tabular-nums}
+.stat strong,.end .big,.score,.prog,.secs,.fb h3{font-variant-numeric:lining-nums tabular-nums}
+.toast:not(.on){visibility:hidden}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -133,6 +134,42 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--grape);outline-
 .fb h3{font-size:22px;margin-bottom:4px}.fb p{margin:4px 0 12px}
 .fb .term{font-weight:800}
 </style>
+<style>
+/* dugme yazilari buyuk harf (lang="tr" sayesinde i -> İ dogru cevrilir) */
+button{text-transform:uppercase;letter-spacing:.035em}
+.opt span,.pics .lbl{text-transform:uppercase}
+/* cevap tahtasi: altin cerceveli altigen paneller */
+.opts .opt{position:relative;border:0;background:linear-gradient(90deg,rgba(216,178,106,.22),rgba(216,178,106,.75),rgba(216,178,106,.22));isolation:isolate}
+.opts .opt::before{content:"";position:absolute;inset:1.5px;background:linear-gradient(180deg,#172947,#0b1527);z-index:-1;transition:background .25s}
+.opts:not(.pics) .opt,.opts:not(.pics) .opt::before{clip-path:polygon(16px 0,calc(100% - 16px) 0,100% 50%,calc(100% - 16px) 100%,16px 100%,0 50%)}
+.opts:not(.pics) .opt{padding-inline:24px;border-radius:0}
+.pics .opt::before{border-radius:15px}.pics .opt{border-radius:16px}
+.opts .opt:hover:not([disabled])::before{background:linear-gradient(180deg,#1f3660,#10203a)}
+.opts .opt b{background:transparent;border:1px solid rgba(216,178,106,.55);color:#f0d9a6}
+.opts .opt.lock{color:#1d1204;animation:lockpulse .45s ease-in-out infinite alternate}
+.opts .opt.lock::before{background:linear-gradient(180deg,#f6c768,#c8871f)}
+.opts .opt.lock b{border-color:rgba(29,18,4,.5);color:#1d1204}
+.opts .opt.right{color:#fff;animation:flipin .55s cubic-bezier(.2,.8,.2,1),blink .32s .55s 3}
+.opts .opt.right::before{background:linear-gradient(180deg,#3cc99a,#1a7a5b)}
+.opts .opt.right b{border-color:rgba(255,255,255,.7);color:#fff}
+.opts .opt.wrong{color:#fff;animation:none}
+.opts .opt.wrong::before{background:linear-gradient(180deg,#d9655e,#8f2e2a)}
+.opts .opt.wrong b{border-color:rgba(255,255,255,.6);color:#fff}
+.opts .opt[disabled]:not(.lock):not(.right):not(.wrong){opacity:.55}
+@keyframes lockpulse{to{filter:brightness(1.18)}}
+@keyframes flipin{from{transform:perspective(600px) rotateX(90deg)}to{transform:none}}
+@keyframes blink{50%{filter:brightness(1.6)}}
+.write input.lock{border-color:#e0a43a;box-shadow:0 0 0 3px rgba(224,164,58,.35);animation:lockpulse .45s infinite alternate}
+.write input.right{border-color:#3cc99a;box-shadow:0 0 0 3px rgba(60,201,154,.3)}
+.write input.wrong{border-color:#d9655e;box-shadow:0 0 0 3px rgba(217,101,94,.3)}
+/* geri bildirimde dogru cevap, havalimani panosu gibi harf harf dönerek gelir */
+.flaps{display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0 12px;perspective:400px}.flaps .w{display:inline-flex;gap:3px;flex-wrap:nowrap}
+.flaps i{font-style:normal;display:grid;place-items:center;min-width:22px;height:32px;padding:0 4px;border-radius:4px;
+  background:linear-gradient(180deg,#1d2d4d 0 49%,#0e1830 51% 100%);color:#f3dfae;font:700 16px var(--fb);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 2px 4px rgba(0,0,0,.35);animation:flap .5s both;animation-delay:var(--d)}
+.flaps i.sp{background:none;box-shadow:none;min-width:8px}
+@keyframes flap{0%{transform:rotateX(-90deg);opacity:0}60%{transform:rotateX(18deg);opacity:1}100%{transform:none;opacity:1}}
+</style>
 <section id="play" class="screen">
   <div class="ptop">
     <button class="icon" id="quit" aria-label="Oyundan çık"><svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></button>
@@ -232,6 +269,14 @@ let ac=null;
 function beep(ok){
   if(mute)return;
   try{ac=ac||new AudioContext();const notes=ok?[523,659,784]:[220,165];notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain();o.type=ok?'triangle':'sawtooth';o.frequency.value=f;g.gain.setValueAtTime(.0001,ac.currentTime+i*.09);g.gain.exponentialRampToValueAtTime(.12,ac.currentTime+i*.09+.02);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+i*.09+.22);o.connect(g).connect(ac.destination);o.start(ac.currentTime+i*.09);o.stop(ac.currentTime+i*.09+.25)})}catch(e){}
+}
+function tension(){
+  if(mute)return;
+  try{ac=ac||new AudioContext();const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain(),l=ac.createOscillator(),lg=ac.createGain();
+    o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.linearRampToValueAtTime(146,t+1.05);
+    l.frequency.value=9;lg.gain.value=.04;l.connect(lg).connect(g.gain);
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.07,t+.08);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);
+    o.connect(g).connect(ac.destination);o.start(t);l.start(t);o.stop(t+1.12);l.stop(t+1.12)}catch(e){}
 }
 const drawMute=()=>{$('#mute').innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/>${mute?'<path d="M17 9l5 6M22 9l-5 6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>':'<path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>'}</svg>`};
 drawMute();
@@ -334,16 +379,31 @@ function answer(v){
   let pts=0;
   if(ok){S.combo++;pts=Math.round((100+Math.ceil(left/1000)*5)*(S.combo>=3?1.5:1));S.score+=pts}else S.combo=0;
   S.ans.push({l:q.l,ok,pts});
+  const opts=[...document.querySelectorAll('#answers .opt')];
+  opts.forEach(b=>b.disabled=true);
+  if(q.type==='write'){$('#win').disabled=true;$('#wf button').disabled=true}
+  const sel=v===null?null:q.type==='write'?$('#win'):opts.find(b=>+b.dataset.i===v)||null;
+  if(sel)sel.classList.add('lock');
+  if(v!==null)tension();
+  const tok=S.tok=(S.tok||0)+1;
+  setTimeout(()=>{if(tok===S.tok&&$('#play').classList.contains('on'))reveal(q,v,ok,pts,opts,sel)},v===null?0:1150);
+}
+function flapHTML(t){
+  const s=String(t).toLocaleUpperCase('tr-TR').slice(0,40);
+  let k=0;
+  return '<div class="flaps" aria-hidden="true">'+s.split(' ').filter(Boolean).map(w=>'<span class="w">'+[...w].map(c=>`<i style="--d:${(k++)*45}ms">${esc(c)}</i>`).join('')+'</span>').join('')+'</div>';
+}
+function reveal(q,v,ok,pts,opts,sel){
+  if(sel)sel.classList.remove('lock');
+  opts.forEach(b=>{const i=+b.dataset.i;const right=q.type==='tf'?(i===1)===q.a:i===q.a;if(right)b.classList.add('right');else if(i===v)b.classList.add('wrong')});
+  if(q.type==='pic')opts.forEach(b=>b.querySelector('.lbl').textContent=PICS[q.o[+b.dataset.i]].l);
+  if(q.type==='write'&&sel)sel.classList.add(ok?'right':'wrong');
   $('#score').textContent=fmtN(S.score);
   $('#combo').textContent=S.combo>=3?`seri x1,5 (${S.combo})`:'';
-  const opts=[...document.querySelectorAll('#answers .opt')];
-  opts.forEach(b=>{b.disabled=true;const i=+b.dataset.i;const right=q.type==='tf'?(i===1)===q.a:i===q.a;if(right)b.classList.add('right');else if(i===v)b.classList.add('wrong')});
-  if(q.type==='pic')opts.forEach(b=>b.querySelector('.lbl').textContent=PICS[q.o[+b.dataset.i]].l);
-  if(q.type==='write'){$('#win').disabled=true;$('#wf button').disabled=true}
   $('#tile').className='tile '+(ok?'ok':'no');beep(ok);
   const fb=$('#fb');fb.className='fb on '+(ok?'good':'bad');
   $('#fbH').textContent=ok?`Doğru! +${pts}`:v===null?'Süre doldu':'Olmadı';
-  $('#fbT').innerHTML=`${ok?'':`Doğru cevap: <span class="term">${esc(ansText(q))}</span>. `}${q.term?`Terim: <span class="term">${esc(q.term)}</span>. `:''}${esc(q.x||'')}`;
+  $('#fbT').innerHTML=flapHTML(q.term||ansText(q))+`${ok?'':`Doğru cevap: <span class="term">${esc(ansText(q))}</span>. `}${esc(q.x||'')}`;
   $('#next').textContent=S.i+1<S.set.questions.length?'Devam':'Sonucu gör';
   setTimeout(()=>$('#next').focus({preventScroll:true}),50);
 }
