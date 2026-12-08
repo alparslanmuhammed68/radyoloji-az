@@ -1,4 +1,4 @@
-# Radyoloji A-Z
+# Radyoloji Bilgi Yarışması
 
 A'dan Z'ye radyoloji terimleri üzerine günlük quiz oyunu (Android).
 

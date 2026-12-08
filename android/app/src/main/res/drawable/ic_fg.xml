@@ -1,22 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Gogus grafisi: omurga, akcigerler, kaburgalar ve altin klavikulalar -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:rotation="-6" android:pivotX="54" android:pivotY="54">
-        <path
-            android:fillColor="#5539D6"
-            android:pathData="M38,33h32a8,8 0,0 1,8 8v32a8,8 0,0 1,-8 8h-32a8,8 0,0 1,-8 -8v-32a8,8 0,0 1,8 -8z" />
-        <path
-            android:fillColor="@color/ic_tile"
-            android:pathData="M38,30h32a8,8 0,0 1,8 8v32a8,8 0,0 1,-8 8h-32a8,8 0,0 1,-8 -8v-32a8,8 0,0 1,8 -8z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:fillType="evenOdd"
-            android:pathData="M40.5,40L45.5,40L52,68L47.2,68L45.9,62.5L40.1,62.5L38.8,68L34,68Z M41.1,58L44.9,58L43,49.5Z" />
-        <path
-            android:fillColor="#FFFFFF"
-            android:pathData="M56,40L74,40L74,44.5L62.5,63.5L74,63.5L74,68L56,68L56,63.5L67.5,44.5L56,44.5Z" />
+    <group android:scaleX="1.15" android:scaleY="1.15" android:pivotX="54" android:pivotY="55">
+    <path
+        android:fillColor="#8EC9FF"
+        android:fillAlpha="0.45"
+        android:pathData="M51,36C41,36 32,47 32,63C32,72 36,77 44,77L51,75Z" />
+    <path
+        android:fillColor="#8EC9FF"
+        android:fillAlpha="0.45"
+        android:pathData="M57,36C67,36 76,47 76,63C76,72 72,77 64,77L57,75Z" />
+    <path
+        android:fillColor="#DCE8F7"
+        android:pathData="M52,30h4a1,1 0,0 1,1 1v50a1,1 0,0 1,-1 1h-4a1,1 0,0 1,-1 -1v-50a1,1 0,0 1,1 -1z" />
+    <path
+        android:strokeColor="#EEF4FF"
+        android:strokeAlpha="0.9"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round"
+        android:pathData="M51,43Q41,41 35,49M51,51Q39,49 33,58M51,59Q39,58 32,67M51,67Q41,67 34,74M57,43Q67,41 73,49M57,51Q69,49 75,58M57,59Q69,58 76,67M57,67Q67,67 74,74" />
+    <path
+        android:strokeColor="#D8B26A"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:pathData="M36,34Q45,29 52,34M56,34Q63,29 72,34" />
     </group>
 </vector>
