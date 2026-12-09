@@ -4,7 +4,7 @@
 Radyoloji Bilgi Yarışması
 
 ## Kısa açıklama (en fazla 80 karakter)
-Her gün A'dan Z'ye 26 radyoloji sorusu. Fizik, tarih, işaretler, skor tablosu.
+Her gün A'dan Z'ye 26 radyoloji sorusu. Fizik, girişimsel, tarih, sıralama.
 
 ## Tam açıklama
 Radyoloji Bilgi Yarışması, radyoloji asistanları, radyologlar ve tıp öğrencileri için hazırlanmış günlük bir bilgi yarışmasıdır.
@@ -12,20 +12,21 @@ Radyoloji Bilgi Yarışması, radyoloji asistanları, radyologlar ve tıp öğre
 Her gün A'dan Z'ye 26 yeni soru: her harf için o harfle başlayan bir terim. Sorular yalnızca hastalıklarla sınırlı değil:
 
 • Görüntüleme fiziği: X-ışını üretimi, BT, MR, ultrason, nükleer tıp ve dozimetri; hesap gerektiren sorular da var
+• Girişimsel radyoloji: kısa vakalar, kateter ve kılavuz teller, embolizan ajanlar, teknikler ve girişimselin tarihi
 • Radyoloji tarihi: Röntgen'den Hounsfield'a keşifler, kişiler ve Nobel ödülleri
 • Radyolojik işaretler ve eponimler
 • Anatomi, nöroradyoloji, toraks, abdomen, kas-iskelet ve pediatri
-• Girişimsel radyoloji ve kontrast ajanlar
+• Kontrast ajanlar
 • Terimlerin mitolojik ve etimolojik kökenleri
 
 Oyun özellikleri:
 • Süreli sorular: hızlı cevap daha çok puan getirir, art arda doğrularla seri çarpanı kazanılır
 • Çoktan seçmeli, doğru/yanlış, yazarak cevaplama ve görsel soru tipleri
-• Yarışma programı tadında cevap tahtası: şıkkını kilitle, doğru cevap tahtada açılsın
-• Her cevabın ardından kısa ve öğretici bir açıklama
+• Her cevabın ardından kısa ve akılda kalıcı bir spot bilgi
+• Yanlışlarım: yanlış yaptığın soruların spot bilgileri birikir; kategoriye göre süz, öğrendiklerini çıkar, kalanları tekrar çöz
 • Arkadaşlarınla ortak skor tablosu: günün seti ve tüm zamanlar sıralaması
 • Geçmiş setlerin arşivi ve kişisel rekorlar
-• Türkçe, sade ve göz yormayan koyu tasarım
+• Türkçe, sade ve ferah turkuaz tasarım
 
 Uygulamada reklam yoktur. Skor tablosu için yalnızca seçtiğin takma ad ve skorların saklanır.
 
@@ -45,7 +46,7 @@ Gizlilik politikası URL'si: https://github.com/alparslanmuhammed68/radyoloji-az
 ## Görseller (bu klasörde)
 - Uygulama simgesi: icon-512.png (512×512)
 - Öne çıkan görsel: feature-graphic-1024x500.png (1024×500)
-- Telefon ekran görüntüleri: screenshot-1 … screenshot-5 (1080×1920). Skor tablosu görüntüsündeki isimler örnek verilerdir.
+- Telefon ekran görüntüleri: screenshot-1 … screenshot-5 (1080×1920): ana sayfa, soru, cevap ve spot bilgi, Yanlışlarım, sıralama. Sıralama görüntüsündeki isimler örnek verilerdir.
 
 ## Veri güvenliği formu (Data safety) için cevaplar
 - Uygulama kullanıcı verisi topluyor mu veya paylaşıyor mu? **Evet, topluyor.** Üçüncü taraflarla paylaşmıyor.
