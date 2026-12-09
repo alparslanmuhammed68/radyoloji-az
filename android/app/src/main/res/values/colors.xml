@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_bg">#0B1424</color>
-    <color name="night">#0B1424</color>
-    <color name="night_deep">#060B15</color>
+    <color name="ic_bg">#0F7472</color>
+    <color name="night">#0E6468</color>
+    <color name="night_deep">#0A4953</color>
 </resources>
