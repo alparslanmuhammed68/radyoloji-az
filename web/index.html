@@ -69,7 +69,7 @@ font:800 14px var(--f);letter-spacing:.07em;text-transform:uppercase;box-shadow:
 .view{display:none}.view.on{display:block;animation:rise .35s ease}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;justify-content:center;padding:8px 10px 10px;background:linear-gradient(180deg,rgba(10,73,83,0),rgba(8,58,66,.92) 34%)}
 .tabbar .in{display:flex;gap:4px;padding:6px;border-radius:22px;background:rgba(6,50,57,.72);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--line),0 14px 30px rgba(2,30,35,.35);width:min(520px,100%)}
-.tabbar button{flex:1;display:grid;justify-items:center;gap:2px;padding:8px 4px;border-radius:16px;font-size:11px;font-weight:700;color:var(--mute);position:relative}
+.tabbar button{flex:1;min-width:0;display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:16px;font-size:10.5px;white-space:nowrap;letter-spacing:-.01em;font-weight:700;color:var(--mute);position:relative}
 .tabbar button svg{width:22px;height:22px}
 .tabbar button[aria-current=page]{background:rgba(255,255,255,.14);color:#fff}
 .tabbar .dot{position:absolute;top:5px;left:calc(50% + 7px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;font-size:10px;line-height:17px;font-weight:800}
@@ -133,12 +133,25 @@ font:800 14px var(--f);letter-spacing:.07em;text-transform:uppercase;box-shadow:
 .small{min-height:38px;padding:8px 16px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px var(--line)}
 .small.solid{background:#fff;color:var(--deep);box-shadow:none}
 .small{white-space:nowrap}.vh .btn{white-space:nowrap;padding:12px 18px;flex:none}
+.ms .acts{gap:6px}
+.ms.nt .spot{background:rgba(255,213,154,.14);box-shadow:inset 3px 0 0 var(--warm)}
+.ms.nt .spot::before{content:"NOT"}
+.nsearch{width:100%;font:600 16px var(--f);padding:10px 16px;min-height:46px;border-radius:999px;border:0;background:rgba(255,255,255,.14);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.nsearch::placeholder{color:var(--mute)}
+.ms.out{animation:out .32s ease forwards}
+@keyframes out{to{opacity:0;transform:translateX(40px)}}
 </style>
   <section class="view" id="v-mist">
     <div class="vh"><div><h2>Yanlışlarım</h2><p id="mCount">Yanlış yaptığın soruların spot bilgileri burada birikir.</p></div>
       <button class="btn" id="practice" hidden>Tekrar çöz</button></div>
     <div class="filters" id="mFilters" role="group" aria-label="Kategori"></div>
     <div id="mList"></div>
+  </section>
+  <section class="view" id="v-note">
+    <div class="vh"><div><h2>Notlarım</h2><p id="nCount">Anladım dediğin soruların spot bilgileri burada not olarak durur.</p></div></div>
+    <input class="nsearch" id="nSearch" type="search" placeholder="Notlarda ara" autocomplete="off" hidden>
+    <div class="filters" id="nFilters" role="group" aria-label="Kategori"></div>
+    <div id="nList"></div>
   </section>
 
 <style>
@@ -181,6 +194,7 @@ button.link{color:var(--mint);font-weight:800;padding:4px 2px}
 <nav class="tabbar" aria-label="Bölümler"><div class="in">
   <button data-go="today" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 15l2-6 2 6M9.7 13h2.6"/></svg>Bugün</button>
   <button data-go="mist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h4"/></svg>Yanlışlarım<span class="dot" id="mDot" hidden></span></button>
+  <button data-go="note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v16l-5-3.5L7 20z"/><path d="M10 9.5l1.6 1.6L14.5 8"/></svg>Notlarım</button>
   <button data-go="board" id="tabBoard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-6M12 20V6M19 20v-9"/></svg>Sıralama</button>
   <button data-go="arch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="4" rx="1.5"/><path d="M6 9v10h12V9M10 13h4"/></svg>Arşiv</button>
 </div></nav>
@@ -340,7 +354,7 @@ const cleanSet=x=>({...x,questions:(Array.isArray(x.questions)?x.questions:[]).f
 
 /* ---------- durum ---------- */
 let mode='apk',db=null,sample=null,downloads=null;
-let sets=[],runs={},pubs={},mistakes=[],loaded=false,view='today',mFilter='Tümü';
+let sets=[],runs={},pubs={},mistakes=[],notes=[],loaded=false,view='today',mFilter='Tümü',nFilter='Tümü',nQ='';
 let mute=LS.get('raz-mute',false)===true;
 const S={set:null,i:0,score:0,combo:0,ans:[],t0:0,dur:0,raf:0,lock:true,practice:false,added:0,tok:0};
 const isPub=s=>mode==='art'?!!s.published:!!pubs[s.id];
@@ -370,7 +384,9 @@ const Store={
   async saveRun(id,d){runs={...runs,[id]:d};if(mode==='art'){try{await db.doc('runs/'+id).set(d)}catch(e){toast('Skor kaydedilemedi')}}else LS.set('raz-runs',runs);renderAll()},
   async setPub(id,v){if(mode==='art'){try{await db.doc('sets/'+id).update({published:v})}catch(e){toast('Kaydedilemedi');return}}else{pubs={...pubs,[id]:v};LS.set('raz-pub',pubs)}renderAll();toast(v?'Yayın listesine eklendi':'Yayın listesinden çıkarıldı')},
   mq:Promise.resolve(),
-  saveMistakes(){const snap=mistakes.slice(0,250);if(mode==='art'){this.mq=this.mq.then(()=>db.doc('mistakes/all').set({items:snap})).catch(()=>{})}else LS.set('raz-mistakes',snap)}
+  saveMistakes(){const snap=mistakes.slice(0,250);if(mode==='art'){this.mq=this.mq.then(()=>db.doc('mistakes/all').set({items:snap})).catch(()=>{})}else LS.set('raz-mistakes',snap)},
+  nq:Promise.resolve(),
+  saveNotes(){const snap=notes.slice(0,300);if(mode==='art'){this.nq=this.nq.then(()=>db.doc('notes/all').set({items:snap})).catch(()=>{})}else LS.set('raz-notes',snap)}
 };
 const cleanMistakes=a=>(Array.isArray(a)?a:[]).filter(m=>m&&typeof m.key==='string'&&m.q&&valid(m.q));
 
@@ -378,12 +394,26 @@ const cleanMistakes=a=>(Array.isArray(a)?a:[]).filter(m=>m&&typeof m.key==='stri
 function addMistake(q,set){
   const key=set.id+'-'+q.l,item={key,setId:set.id,at:Date.now(),q};
   mistakes=[item,...mistakes.filter(m=>m.key!==key)].slice(0,250);Store.saveMistakes();
+  if(notes.some(n=>n.key===key)){notes=notes.filter(n=>n.key!==key);Store.saveNotes()}
 }
-function dropMistake(key){mistakes=mistakes.filter(m=>m.key!==key);Store.saveMistakes();renderAll()}
+/* Anladım: yanlıştan nota taşı */
+function learnMistake(key){
+  const m=mistakes.find(x=>x.key===key);if(!m)return;
+  mistakes=mistakes.filter(x=>x.key!==key);
+  notes=[{...m,learnedAt:Date.now()},...notes.filter(n=>n.key!==key)].slice(0,300);
+  Store.saveMistakes();Store.saveNotes();renderAll();
+}
+function unlearnNote(key){
+  const n=notes.find(x=>x.key===key);if(!n)return;
+  notes=notes.filter(x=>x.key!==key);
+  const {learnedAt,...m}=n;mistakes=[{...m,at:Date.now()},...mistakes.filter(x=>x.key!==key)].slice(0,250);
+  Store.saveNotes();Store.saveMistakes();renderAll();
+}
+function fadeOut(btn,fn){const c=btn.closest('.ms');if(c){c.classList.add('out');setTimeout(fn,300)}else fn()}
 function renderMistakes(){
   const n=mistakes.length,dot=$('#mDot');dot.hidden=!n;dot.textContent=n>99?'99+':n;
   $('#mistakeLink').hidden=!n;$('#mlTitle').textContent=`Yanlışlarım · ${n} spot bilgi`;
-  $('#mCount').textContent=n?`${n} spot bilgi birikti. Öğrendiklerini listeden çıkar, kalanları tekrar çöz.`:'Yanlış yaptığın soruların spot bilgileri burada birikir.';
+  $('#mCount').textContent=n?`${n} spot bilgi. Anladıklarını Notlarım'a taşı.`:'Yanlış yaptığın soruların spot bilgileri burada birikir.';
   $('#practice').hidden=!n;$('#practice').textContent=`Tekrar çöz (${Math.min(n,10)})`;
   const cats=['Tümü',...[...new Set(mistakes.map(m=>m.q.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'))];
   if(!cats.includes(mFilter))mFilter='Tümü';
@@ -395,8 +425,27 @@ function renderMistakes(){
     <p class="ans">Doğru cevap: <b>${esc(ansText(q))}</b></p>
     ${q.x?`<div class="spot">${esc(q.x)}</div>`:''}
     <details><summary>Soruyu göster</summary><p style="margin:4px 0 0">${esc(q.q)}</p></details>
-    <div class="acts"><button class="small solid" data-learn="${esc(m.key)}">Öğrendim</button></div></article>`}).join(''):
+    <div class="acts"><button class="small solid" data-learn="${esc(m.key)}">Anladım</button></div></article>`}).join(''):
     `<div class="card empty"><h3>Temiz sayfa</h3><p class="note">Yanlış cevapladığın her sorunun terimi, doğru cevabı ve spot bilgisi burada birikecek.</p></div>`;
+}
+function renderNotes(){
+  const n=notes.length;
+  $('#nCount').textContent=n?`${n} not. Yanlış yapıp sonra anladığın soruların özeti.`:'Anladım dediğin soruların spot bilgileri burada not olarak durur.';
+  $('#nSearch').hidden=n<6;
+  const cats=['Tümü',...[...new Set(notes.map(m=>m.q.cat).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'tr'))];
+  if(!cats.includes(nFilter))nFilter='Tümü';
+  $('#nFilters').innerHTML=n>1?cats.map(c=>`<button data-nf="${esc(c)}" aria-pressed="${c===nFilter}">${esc(c)} · ${c==='Tümü'?n:notes.filter(m=>m.q.cat===c).length}</button>`).join(''):'';
+  const qq=nQ.trim().toLocaleLowerCase('tr-TR');
+  const list=notes.filter(m=>(nFilter==='Tümü'||m.q.cat===nFilter)&&(!qq||[m.q.term,ansText(m.q),m.q.x,m.q.q,m.q.cat].join(' ').toLocaleLowerCase('tr-TR').includes(qq)));
+  $('#nList').innerHTML=!n?`<div class="card empty"><h3>Henüz not yok</h3><p class="note">Yanlışlarım'da bir soruya “Anladım” dediğinde ya da tekrar çözerken doğru bildiğinde, spot bilgisi buraya not olarak geçer.</p></div>`:
+    !list.length?`<div class="card empty"><p class="note">Bu aramayla eşleşen not yok.</p></div>`:
+    list.map((m,i)=>{const q=m.q;return `<article class="card ms nt" style="animation-delay:${Math.min(i,8)*30}ms">
+    <div class="meta"><span class="chip">${esc(q.cat||'Genel')}</span><time>${esc(fmtS(m.learnedAt||m.at))} · ${esc(q.l)}</time></div>
+    <h3>${esc(q.term||ansText(q))}</h3>
+    ${q.term&&norm(q.term)!==norm(ansText(q))?`<p class="ans">Cevap: <b>${esc(ansText(q))}</b></p>`:''}
+    <div class="spot">${esc(q.x||('Doğru cevap: '+ansText(q)))}</div>
+    <details><summary>Soruyu göster</summary><p style="margin:4px 0 0">${esc(q.q)}</p></details>
+    <div class="acts"><button class="small" data-unlearn="${esc(m.key)}">Yanlışlara geri al</button></div></article>`}).join('');
 }
 function startPractice(){
   const pool=mistakes.filter(m=>mFilter==='Tümü'||m.q.cat===mFilter).slice(0,10);
@@ -432,7 +481,7 @@ function renderArchive(){
   $('#archive').innerHTML=sets.length?sets.map(s=>{const r=runs[s.id];return `<div class="card item"><div><h4>${esc(fmt(s.id))}${s.id.length>10?' · ek set':''}</h4><p>${esc(s.title||'')} · ${r?`en iyi <span class="num">${fmtN(r.best)}</span> puan, ${r.correct}/${r.total}`:'oynanmadı'}</p></div>
     <div class="acts"><button class="small solid" data-play="${esc(s.id)}">Oyna</button><button class="small ${isPub(s)?'pub':''}" data-pub="${esc(s.id)}" aria-pressed="${isPub(s)}">${isPub(s)?'Yayına hazır':'Yayına ekle'}</button><button class="small" data-copy="${esc(s.id)}">${window.Android?'Paylaş':'Kopyala'}</button>${downloads?`<button class="small" data-dl="${esc(s.id)}">İndir</button>`:''}</div></div>`}).join(''):'<div class="card empty"><p class="note">Henüz kayıtlı set yok.</p></div>';
 }
-function renderAll(){renderToday();renderMistakes();renderArchive()}
+function renderAll(){renderToday();renderMistakes();renderNotes();renderArchive()}
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -441,8 +490,10 @@ document.addEventListener('click',e=>{
   else if(b.dataset.pub){const s=sets.find(x=>x.id===b.dataset.pub);if(s)Store.setPub(s.id,!isPub(s))}
   else if(b.dataset.copy)copySet(b.dataset.copy);
   else if(b.dataset.dl)dlSet(b.dataset.dl);
-  else if(b.dataset.learn){dropMistake(b.dataset.learn);toast('Listeden çıkarıldı')}
+  else if(b.dataset.learn){const k=b.dataset.learn;b.disabled=true;buzz(12);fadeOut(b,()=>{learnMistake(k);toast('Notlarım\'a taşındı')})}
+  else if(b.dataset.unlearn){const k=b.dataset.unlearn;b.disabled=true;fadeOut(b,()=>{unlearnNote(k);toast('Yanlışlarım\'a geri alındı')})}
   else if(b.dataset.mf){mFilter=b.dataset.mf;renderMistakes()}
+  else if(b.dataset.nf){nFilter=b.dataset.nf;renderNotes()}
   else if(b.dataset.tab){lbTab=b.dataset.tab;document.querySelectorAll('[data-tab]').forEach(x=>x.setAttribute('aria-selected',String(x===b)));renderLB()}
   else if(b.id==='practice')startPractice();
   else if(b.id==='gen')generate(b);
@@ -522,7 +573,7 @@ function reveal(q,v,ok,pts,opts,sel){
   $('#combo').textContent=S.combo>=3?`Seri ×1,5 · ${S.combo}`:'';
   $('#tile').className='tile '+(ok?'ok':'no');beep(ok);buzz(ok?18:[30,40,30]);
   let note='';
-  if(S.practice){if(ok){dropMistake(q._key);note='<p class="added" style="color:#047857">Öğrenildi, Yanlışlarım listesinden çıkarıldı.</p>'}}
+  if(S.practice){if(ok){learnMistake(q._key);note='<p class="added" style="color:#047857">Anladın, spot bilgi Notlarım\'a taşındı.</p>'}}
   else if(!ok){addMistake(q,S.set);S.added++;note='<p class="added">Spot bilgi Yanlışlarım\'a eklendi.</p>'}
   const sh=$('#sheet');sh.className='sheet on '+(ok?'good':'bad');
   $('#shIcon').innerHTML=ok?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -563,6 +614,7 @@ function finish(){
   }
   screen('end');if(c/n>=.5)confetti();
 }
+$('#nSearch').addEventListener('input',e=>{nQ=e.target.value;renderNotes()});
 $('#endMist').addEventListener('click',e=>{if(e.target.closest('#toMist')){screen('home');go('mist')}});
 $('#home2').onclick=()=>{screen('home');renderAll()};
 $('#again').onclick=()=>start(S.set,S.practice);
@@ -727,9 +779,10 @@ window.appBack=()=>{
     },()=>{clearTimeout(timer);loaded=true;renderAll()});
     db.collection('runs').onSnapshot(snap=>{const r={};snap.docs.forEach(d=>r[d.id]=d.data());runs=r;if(loaded)renderAll()},()=>{});
     db.doc('mistakes/all').onSnapshot(s=>{mistakes=cleanMistakes(s.exists?s.data().items:[]);if(loaded)renderAll()},()=>{});
+    db.doc('notes/all').onSnapshot(s=>{notes=cleanMistakes(s.exists?s.data().items:[]);if(loaded)renderAll()},()=>{});
   }else{
     mode='apk';LB_ON=!!(FB.apiKey&&FB.projectId);
-    runs=LS.get('raz-runs',{});pubs=LS.get('raz-pub',{});mistakes=cleanMistakes(LS.get('raz-mistakes',[]));
+    runs=LS.get('raz-runs',{});pubs=LS.get('raz-pub',{});mistakes=cleanMistakes(LS.get('raz-mistakes',[]));notes=cleanMistakes(LS.get('raz-notes',[]));
     renderAll();
     await loadSets(false);
     if(LB_ON)lbSync();
