@@ -388,7 +388,9 @@ function valid(q){
 }
 const norm=s=>String(s).toLocaleUpperCase('tr-TR').replace(/[İI]/g,'I').replace(/Ş/g,'S').replace(/Ğ/g,'G').replace(/Ü/g,'U').replace(/Ö/g,'O').replace(/Ç/g,'C').replace(/[^A-Z0-9]/g,'');
 const dataOk=d=>Array.isArray(d)&&d.length>0&&d.length<=8&&d.every(r=>Array.isArray(r)&&r.length===2&&r.every(v=>typeof v==='string'||typeof v==='number'));
-const shortSpot=q=>{if(typeof q.s==='string'&&q.s.trim())return q.s.trim();const x=String(q.x||'').trim();if(!x)return '';const f=x.split(/(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9"“])/)[0];return f.length>220?f.slice(0,217).replace(/\s+\S*$/,'')+'…':f};
+const spotOf=m=>{const q=m.q||m;if(typeof q.s==='string'&&q.s.trim())return q.s.trim();
+  const st=m.setId&&sets.find(x=>x.id===m.setId),qq=st&&st.questions.find(z=>z.l===q.l&&(!q.term||z.term===q.term));
+  return (qq&&typeof qq.s==='string'&&qq.s.trim())?qq.s.trim():String(q.x||'').trim()};
 const ansText=q=>q.type==='mc'?q.o[q.a]:q.type==='tf'?(q.a?'Doğru':'Yanlış'):q.type==='pic'?PICS[q.o[q.a]].l:q.a;
 const cleanSet=x=>({...x,questions:(Array.isArray(x.questions)?x.questions:[]).filter(valid)});
 
@@ -463,8 +465,8 @@ function renderMistakes(){
     <div class="meta"><span class="chip">${esc(q.cat||'Genel')}</span><time>${esc(fmtS(m.at))} · ${esc(q.l)}</time></div>
     <h3>${esc(q.term||ansText(q))}</h3>
     <p class="ans">Doğru cevap: <b>${esc(ansText(q))}</b></p>
-    ${shortSpot(q)?`<div class="spot">${esc(shortSpot(q))}</div>`:''}
-    <details><summary>Soru ve açıklama</summary><p style="margin:4px 0 0">${esc(q.q)}</p>${q.x&&q.x!==shortSpot(q)?`<p style="margin:6px 0 0">${esc(q.x)}</p>`:''}</details>
+    ${spotOf(m)?`<div class="spot">${esc(spotOf(m))}</div>`:''}
+    <details><summary>Soru ve açıklama</summary><p style="margin:4px 0 0">${esc(q.q)}</p>${q.x&&q.x!==spotOf(m)?`<p style="margin:6px 0 0">${esc(q.x)}</p>`:''}</details>
     <div class="acts"><button class="small solid" data-learn="${esc(m.key)}">Anladım</button></div></article>`}).join(''):
     `<div class="card empty"><h3>Temiz sayfa</h3><p class="note">Yanlış cevapladığın her sorunun terimi, doğru cevabı ve spot bilgisi burada birikecek.</p></div>`;
 }
@@ -476,15 +478,15 @@ function renderNotes(){
   if(!cats.includes(nFilter))nFilter='Tümü';
   $('#nFilters').innerHTML=n>1?cats.map(c=>`<button data-nf="${esc(c)}" aria-pressed="${c===nFilter}">${esc(c)} · ${c==='Tümü'?n:notes.filter(m=>m.q.cat===c).length}</button>`).join(''):'';
   const qq=nQ.trim().toLocaleLowerCase('tr-TR');
-  const list=notes.filter(m=>(nFilter==='Tümü'||m.q.cat===nFilter)&&(!qq||[m.q.term,ansText(m.q),m.q.s,m.q.x,m.q.q,m.q.cat].join(' ').toLocaleLowerCase('tr-TR').includes(qq)));
+  const list=notes.filter(m=>(nFilter==='Tümü'||m.q.cat===nFilter)&&(!qq||[m.q.term,ansText(m.q),spotOf(m),m.q.x,m.q.q,m.q.cat].join(' ').toLocaleLowerCase('tr-TR').includes(qq)));
   $('#nList').innerHTML=!n?`<div class="card empty"><h3>Henüz not yok</h3><p class="note">Yanlışlarım'da bir soruya “Anladım” dediğinde ya da tekrar çözerken doğru bildiğinde, spot bilgisi buraya not olarak geçer.</p></div>`:
     !list.length?`<div class="card empty"><p class="note">Bu aramayla eşleşen not yok.</p></div>`:
     list.map((m,i)=>{const q=m.q;return `<article class="card ms nt" style="animation-delay:${Math.min(i,8)*30}ms">
     <div class="meta"><span class="chip">${esc(q.cat||'Genel')}</span><time>${esc(fmtS(m.learnedAt||m.at))} · ${esc(q.l)}</time></div>
     <h3>${esc(q.term||ansText(q))}</h3>
     ${q.term&&norm(q.term)!==norm(ansText(q))?`<p class="ans">Cevap: <b>${esc(ansText(q))}</b></p>`:''}
-    <div class="spot">${esc(shortSpot(q)||('Doğru cevap: '+ansText(q)))}</div>
-    <details><summary>Soru ve açıklama</summary><p style="margin:4px 0 0">${esc(q.q)}</p>${q.x&&q.x!==shortSpot(q)?`<p style="margin:6px 0 0">${esc(q.x)}</p>`:''}</details>
+    <div class="spot">${esc(spotOf(m)||('Doğru cevap: '+ansText(q)))}</div>
+    <details><summary>Soru ve açıklama</summary><p style="margin:4px 0 0">${esc(q.q)}</p>${q.x&&q.x!==spotOf(m)?`<p style="margin:6px 0 0">${esc(q.x)}</p>`:''}</details>
     <div class="acts"><button class="small" data-unlearn="${esc(m.key)}">Yanlışlara geri al</button></div></article>`}).join('');
 }
 function startPractice(){
