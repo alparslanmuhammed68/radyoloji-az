@@ -27,7 +27,7 @@ public class MainActivity extends Activity {
 
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://" + HOST + "/assets/web/index.html";
-    private static final int BG = 0xFF0E6468;
+    private static final int BG = 0xFF070709;
 
     private WebView web;
     private OnBackInvokedCallback backCallback;
