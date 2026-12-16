@@ -255,6 +255,40 @@ background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--line);font-weig
 .sheet p{margin:0 0 10px;font-size:15px;line-height:1.55}.sheet .corr b{color:#be123c}
 .sheet .added{font-size:13px;font-weight:700;color:#9f1239;margin:0 0 12px}
 .sheet .btn{background:#0f6f72;color:#fff;box-shadow:0 10px 22px rgba(15,111,114,.3)}
+.sheet .spotb{margin:0 0 10px;padding:10px 12px;border-radius:12px;background:#fff3dc;color:#5a3500;font-weight:700;font-size:15px;line-height:1.45}
+.sheet .spotb small{display:block;font-size:10px;letter-spacing:.14em;color:#b06a00;margin-bottom:2px}
+.sheet .jk{font-size:12px;font-weight:700;color:#6b7f82;margin:-4px 0 10px}
+.dbox{margin:-6px auto 16px;max-width:420px;border-radius:16px;background:rgba(4,44,50,.45);box-shadow:inset 0 0 0 1px var(--line);padding:10px 14px}
+.dbox small{display:block;font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--warm);margin-bottom:6px}
+.dbox dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-variant-numeric:tabular-nums}
+.dbox dt{color:var(--soft);font-weight:600;font-size:14px}.dbox dd{margin:0;font-weight:800;font-size:15px;text-align:right}
+.jokers{display:flex;justify-content:center;gap:8px;margin:-4px 0 12px}
+.jbtn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:99px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--line);color:#fff}
+.jbtn svg{width:16px;height:16px}
+.jbtn[disabled]{opacity:.35}
+.jbtn.on{background:#fff;color:var(--deep)}
+#jbox:empty,#hintbox:empty{display:none}
+#hintbox{margin:0 auto 12px;max-width:480px}
+.ct .av,.chat .hd .av{color:#08353b;font-weight:800}
+#jbox{margin:0 auto 14px;max-width:480px}
+.hbox{padding:10px 14px;border-radius:16px;background:rgba(255,213,154,.16);box-shadow:inset 3px 0 0 var(--warm);font-weight:700;font-size:15px;line-height:1.45;animation:rise .25s ease}
+.hbox small{display:block;font-size:10px;font-weight:800;letter-spacing:.16em;color:var(--warm);margin-bottom:2px}
+.hbox.f b{font:800 17px var(--f);letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.contacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;animation:rise .25s ease}
+.ct{display:grid;justify-items:center;gap:4px;padding:10px 6px;border-radius:16px;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--line);text-align:center}
+.ct[disabled]{opacity:.35}
+.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#08353b}
+.ct b{font-size:13px;line-height:1.2}.ct span{font-size:11px;color:var(--soft);line-height:1.2}
+.chat{border-radius:20px;background:rgba(4,44,50,.5);box-shadow:inset 0 0 0 1px var(--line);padding:10px 12px;animation:rise .25s ease}
+.chat .hd{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;margin-bottom:8px}.chat .hd .av{width:28px;height:28px;font-size:11px}
+.chat .hd span{font-weight:600;color:var(--soft);font-size:11px}
+.bub{max-width:86%;padding:8px 12px;border-radius:16px;font-size:14px;line-height:1.45;margin-bottom:6px;animation:rise .2s ease}
+.bub.me{margin-left:auto;background:#6ff0d8;color:#06343a;border-bottom-right-radius:5px}
+.bub.them{background:rgba(255,255,255,.16);border-bottom-left-radius:5px}
+.typing{display:inline-flex;gap:4px;padding:12px 14px}.typing i{width:6px;height:6px;border-radius:50%;background:#fff;opacity:.5;animation:tp 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tp{50%{opacity:1;transform:translateY(-3px)}}
+.opt.cut{opacity:.25;pointer-events:none}
 </style>
 <section id="play" aria-live="polite">
   <div class="ptop">
@@ -266,6 +300,10 @@ background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1px var(--line);font-weig
   <div class="qmeta" id="qmeta"></div>
   <p class="qtext" id="qtext"></p>
   <div class="qpic" id="qpic"></div>
+  <div id="qdata"></div>
+  <div class="jokers" id="jokers"></div>
+  <div id="hintbox"></div>
+  <div id="jbox"></div>
   <div id="answers"></div>
 </section>
 <div class="sheet" id="sheet" role="dialog" aria-live="polite"><div class="in">
@@ -349,6 +387,8 @@ function valid(q){
   return false;
 }
 const norm=s=>String(s).toLocaleUpperCase('tr-TR').replace(/[İI]/g,'I').replace(/Ş/g,'S').replace(/Ğ/g,'G').replace(/Ü/g,'U').replace(/Ö/g,'O').replace(/Ç/g,'C').replace(/[^A-Z0-9]/g,'');
+const dataOk=d=>Array.isArray(d)&&d.length>0&&d.length<=8&&d.every(r=>Array.isArray(r)&&r.length===2&&r.every(v=>typeof v==='string'||typeof v==='number'));
+const shortSpot=q=>{if(typeof q.s==='string'&&q.s.trim())return q.s.trim();const x=String(q.x||'').trim();if(!x)return '';const f=x.split(/(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ0-9"“])/)[0];return f.length>220?f.slice(0,217).replace(/\s+\S*$/,'')+'…':f};
 const ansText=q=>q.type==='mc'?q.o[q.a]:q.type==='tf'?(q.a?'Doğru':'Yanlış'):q.type==='pic'?PICS[q.o[q.a]].l:q.a;
 const cleanSet=x=>({...x,questions:(Array.isArray(x.questions)?x.questions:[]).filter(valid)});
 
@@ -423,8 +463,8 @@ function renderMistakes(){
     <div class="meta"><span class="chip">${esc(q.cat||'Genel')}</span><time>${esc(fmtS(m.at))} · ${esc(q.l)}</time></div>
     <h3>${esc(q.term||ansText(q))}</h3>
     <p class="ans">Doğru cevap: <b>${esc(ansText(q))}</b></p>
-    ${q.x?`<div class="spot">${esc(q.x)}</div>`:''}
-    <details><summary>Soruyu göster</summary><p style="margin:4px 0 0">${esc(q.q)}</p></details>
+    ${shortSpot(q)?`<div class="spot">${esc(shortSpot(q))}</div>`:''}
+    <details><summary>Soru ve açıklama</summary><p style="margin:4px 0 0">${esc(q.q)}</p>${q.x&&q.x!==shortSpot(q)?`<p style="margin:6px 0 0">${esc(q.x)}</p>`:''}</details>
     <div class="acts"><button class="small solid" data-learn="${esc(m.key)}">Anladım</button></div></article>`}).join(''):
     `<div class="card empty"><h3>Temiz sayfa</h3><p class="note">Yanlış cevapladığın her sorunun terimi, doğru cevabı ve spot bilgisi burada birikecek.</p></div>`;
 }
@@ -436,15 +476,15 @@ function renderNotes(){
   if(!cats.includes(nFilter))nFilter='Tümü';
   $('#nFilters').innerHTML=n>1?cats.map(c=>`<button data-nf="${esc(c)}" aria-pressed="${c===nFilter}">${esc(c)} · ${c==='Tümü'?n:notes.filter(m=>m.q.cat===c).length}</button>`).join(''):'';
   const qq=nQ.trim().toLocaleLowerCase('tr-TR');
-  const list=notes.filter(m=>(nFilter==='Tümü'||m.q.cat===nFilter)&&(!qq||[m.q.term,ansText(m.q),m.q.x,m.q.q,m.q.cat].join(' ').toLocaleLowerCase('tr-TR').includes(qq)));
+  const list=notes.filter(m=>(nFilter==='Tümü'||m.q.cat===nFilter)&&(!qq||[m.q.term,ansText(m.q),m.q.s,m.q.x,m.q.q,m.q.cat].join(' ').toLocaleLowerCase('tr-TR').includes(qq)));
   $('#nList').innerHTML=!n?`<div class="card empty"><h3>Henüz not yok</h3><p class="note">Yanlışlarım'da bir soruya “Anladım” dediğinde ya da tekrar çözerken doğru bildiğinde, spot bilgisi buraya not olarak geçer.</p></div>`:
     !list.length?`<div class="card empty"><p class="note">Bu aramayla eşleşen not yok.</p></div>`:
     list.map((m,i)=>{const q=m.q;return `<article class="card ms nt" style="animation-delay:${Math.min(i,8)*30}ms">
     <div class="meta"><span class="chip">${esc(q.cat||'Genel')}</span><time>${esc(fmtS(m.learnedAt||m.at))} · ${esc(q.l)}</time></div>
     <h3>${esc(q.term||ansText(q))}</h3>
     ${q.term&&norm(q.term)!==norm(ansText(q))?`<p class="ans">Cevap: <b>${esc(ansText(q))}</b></p>`:''}
-    <div class="spot">${esc(q.x||('Doğru cevap: '+ansText(q)))}</div>
-    <details><summary>Soruyu göster</summary><p style="margin:4px 0 0">${esc(q.q)}</p></details>
+    <div class="spot">${esc(shortSpot(q)||('Doğru cevap: '+ansText(q)))}</div>
+    <details><summary>Soru ve açıklama</summary><p style="margin:4px 0 0">${esc(q.q)}</p>${q.x&&q.x!==shortSpot(q)?`<p style="margin:6px 0 0">${esc(q.x)}</p>`:''}</details>
     <div class="acts"><button class="small" data-unlearn="${esc(m.key)}">Yanlışlara geri al</button></div></article>`}).join('');
 }
 function startPractice(){
@@ -516,7 +556,7 @@ async function dlSet(id){const s=sets.find(x=>x.id===id);try{await downloads.sav
 const CIRC=2*Math.PI*58;
 function start(set,practice){
   if(!set||!set.questions.length)return;
-  Object.assign(S,{set,i:0,score:0,combo:0,ans:[],practice:!!practice,added:0});
+  Object.assign(S,{set,i:0,score:0,combo:0,ans:[],practice:!!practice,added:0,jk:{hint:3,kidem:1,uzman:1,hoca:1}});
   $('#score').textContent='0';$('#combo').textContent='';
   $('#segs').innerHTML=set.questions.map(()=>'<i></i>').join('');
   screen('play');renderQ();
@@ -529,6 +569,8 @@ function renderQ(){
   $('#qmeta').innerHTML=`${q.cat?`<span class="chip">${esc(q.cat)}</span>`:''}<span class="chip" style="background:rgba(255,255,255,.06)">${tname}</span>`;
   $('#qtext').textContent=q.q;
   $('#qpic').innerHTML=pic(q.pic);
+  $('#qdata').innerHTML=dataOk(q.d)?`<div class="dbox"><small>VERİLER</small><dl>${q.d.map(r=>`<dt>${esc(r[0])}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl></div>`:'';
+  S.used=false;S.chatTok=(S.chatTok||0)+1;$('#jbox').innerHTML='';$('#hintbox').innerHTML='';drawJokers(q);
   const A=$('#answers'),L=['A','B','C','D','E'];
   if(q.type==='mc')A.innerHTML=`<div class="opts">${q.o.map((o,i)=>`<button class="opt" data-i="${i}"><b>${L[i]}</b><span>${esc(o)}</span><span class="mkx"></span></button>`).join('')}</div>`;
   else if(q.type==='tf')A.innerHTML=`<div class="opts tf"><button class="opt" data-i="1"><span>Doğru</span><span class="mkx"></span></button><button class="opt" data-i="0"><span>Yanlış</span><span class="mkx"></span></button></div>`;
@@ -539,7 +581,66 @@ function renderQ(){
   const t=q.t>=5&&q.t<=60?q.t:TIME[q.type];S.dur=t*1000;S.t0=performance.now();
   cancelAnimationFrame(S.raf);tick();
 }
+
+/* ---------- jokerler ---------- */
+const PEOPLE={
+ kidem:{n:'Ece',r:'Eş kıdemin',av:'EC',bg:'#ffd59a',p:.55,wait:[900,1500]},
+ uzman:{n:'Dr. Kerem',r:'Favori uzmanın',av:'KR',bg:'#6ff0d8',p:.8,wait:[1400,2000]},
+ hoca:{n:'Nevzat Hoca',r:'Hocan',av:'NH',bg:'#e6f2f1',p:.92,wait:[2200,3000]}
+};
+const LINES={
+ kidem:{sure:['Bunu dün gece nöbette okudum, eminim: {c} 💪','{c}. Geçen hafta vizitte bilememiştim, o yüzden ömür boyu unutmam.','Kesin {c}. Bana bir kahve borçlusun artık ☕','{c}! Bunu biliyorum çünkü uzman bana üç kere anlattı 🙃'],
+        unsure:['Nöbetteyim, acil BT geldi 😵 Hızlıca: {c} gibi ama yemin etmem.','Valla içimden {c} diyor. İçimin radyoloji bilgisi tartışmalı tabii.','Ben de tam bunu sana soracaktım 😅 Yazı tura attım: {c}.','Uzmana sormaya utandım. Bence {c}, yanlışsa kimseye söyleme.','12 rapor bekliyor, kafam yok… {c}? Sanırım. Bilmiyorum. {c}.'],
+        part:['{p}… diye başlıyordu galiba, gerisi uçtu 🫠','Dilimin ucunda! {p}… bir şey. Gerisini sen tamamla.']},
+ uzman:{sure:['{c}. Kahvemi bitirmeden cevap verdim, ona göre.','Klasik. {c}. Raporda bunu yazsan imzalarım.','{c}. Bunu bilmeyen benim vizitimden çıkamaz 🙂','Ultrasondayım, elim jelli, tek parmakla yazıyorum: {c}.','Bak bu çok çıkar: {c}. Not al, sınavda da sorarlar.'],
+        unsure:['Hmm. Benim zamanımda başka türlü sorarlardı ama {c} derim.','PACS dondu, beklerken düşündüm: {c}. Yüzde 70 eminim.','{c} olmalı. Yanılıyorsam hocaya benden duyduğunu söyleme.'],
+        part:['Cevabı vermem, öğrenmen lazım 😏 Ama {p}… ile başlıyor.','{p}… Gerisini sen bul, ben vakaya giriyorum.']},
+ hoca:{sure:['Evladım, bizim zamanımızda filmler karanlık odada banyo edilirdi, bunları ezbere bilirdik. {c}.','Bunu bir kongrede de sormuşlardı, salonda tek ben bilmiştim. {c}.','{c}. Ama neden öyle olduğunu düşün; yarın vizitte sana soracağım.','Önce bir soru sorayım: neden? … Neyse, süren azalıyor. {c}.','Sesli mesaj atacaktım, torunum yazmayı öğretti. {c}.'],
+        unsure:['Bu son yıllarda değişti galiba, eski kitaplar başka diyordu. Ben {c} derim, ama kılavuza bak.','Gözlüğüm yanımda değil, ekranı uzaktan okuyorum. {c} olmalı.'],
+        part:['Cevabı söylersem öğrenmezsin. İpucu: {p}… Gerisi senin işin.','Bizim kitaplarda {p}… diye geçerdi. Gerisini çalışmadıysan, şimdi çalışırsın.']}
+};
+const pickR=a=>a[Math.floor(Math.random()*a.length)];
+function hintAvail(q){if(typeof q.h==='string'&&q.h.trim())return true;if(q.type==='mc'||q.type==='pic')return q.o.length>=3;if(q.type==='write')return norm(q.a).length>3;return false}
+function drawJokers(q){
+  const msgLeft=['kidem','uzman','hoca'].filter(k=>S.jk[k]).length;
+  const hOk=S.jk.hint>0&&hintAvail(q);
+  $('#jokers').innerHTML=`<button class="jbtn" id="jHint" ${hOk?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>İpucu · ${S.jk.hint}</button><button class="jbtn" id="jMsg" ${msgLeft?'':'disabled'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 18.5h4"/></svg>Mesaj · ${msgLeft}</button>`;
+  $('#jHint').onclick=()=>useHint(q);
+  $('#jMsg').onclick=()=>{if(S.lock)return;const box=$('#jbox');if(box.querySelector('.contacts')){box.innerHTML='';$('#jMsg').classList.remove('on');return}
+    $('#jMsg').classList.add('on');
+    box.innerHTML=`<div class="contacts">${Object.entries(PEOPLE).map(([k,v])=>`<button class="ct" data-who="${k}" ${S.jk[k]?'':'disabled'}><span class="av" style="background:${v.bg}">${v.av}</span><b>${esc(v.n)}</b><span>${esc(v.r)}</span></button>`).join('')}</div>`;
+    box.querySelectorAll('.ct').forEach(b=>b.onclick=()=>sendMsg(q,b.dataset.who))};
+}
+function useHint(q){
+  if(S.lock||S.jk.hint<=0)return;S.jk.hint--;S.used=true;buzz(10);
+  const box=$('#hintbox');
+  if(typeof q.h==='string'&&q.h.trim()){const f=/[=×·÷√^²³]/.test(q.h);box.innerHTML=`<div class="hbox ${f?'f':''}"><small>${f?'FORMÜL':'İPUCU'}</small>${f?`<b>${esc(q.h)}</b>`:esc(q.h)}</div>`}
+  else if(q.type==='mc'||q.type==='pic'){const wrong=q.o.map((_,i)=>i).filter(i=>i!==q.a).sort(()=>Math.random()-.5).slice(0,q.o.length-2);
+    document.querySelectorAll('#answers .opt').forEach(b=>{if(wrong.includes(+b.dataset.i)){b.classList.add('cut');b.disabled=true}});
+    box.innerHTML=`<div class="hbox"><small>İPUCU</small>İki yanlış şık elendi.</div>`}
+  else if(q.type==='write'){const w=norm(q.a),k=Math.ceil(w.length/2);$('#answers .hint').textContent=w.slice(0,k).split('').join(' ')+' _'.repeat(w.length-k);
+    box.innerHTML=`<div class="hbox"><small>İPUCU</small>Cevabın ilk ${k} harfi açıldı.</div>`}
+  drawJokers(q);
+}
+function sendMsg(q,who){
+  if(S.lock||!S.jk[who])return;S.jk[who]=0;S.used=true;buzz(10);
+  const P=PEOPLE[who],L=['A','B','C','D','E'],tok=S.chatTok;
+  const short=q.q.length>90?q.q.slice(0,88).replace(/\s+\S*$/,'')+'…':q.q;
+  $('#jbox').innerHTML=`<div class="chat"><div class="hd"><span class="av" style="background:${P.bg}">${P.av}</span>${esc(P.n)} <span>· ${esc(P.r)}</span></div><div class="bub me">Acil, 20 saniyem var! ${esc(short)}</div><div class="bub them typing" id="typing"><i></i><i></i><i></i></div></div>`;
+  drawJokers(q);
+  cancelAnimationFrame(S.raf);const paused=performance.now();
+  const ok=Math.random()<P.p;let txt;
+  if(q.type==='write'){const w=norm(q.a);txt=ok?pickR(LINES[who][Math.random()<.8?'sure':'unsure']).replace(/\{c\}/g,q.a.toLocaleUpperCase('tr-TR')):pickR(LINES[who].part).replace(/\{p\}/g,w.slice(0,Math.max(2,Math.ceil(w.length/3))))}
+  else{let i;if(q.type==='tf')i=ok?(q.a?1:0):(q.a?0:1);else{i=q.a;if(!ok){const o=q.o.map((_,k)=>k).filter(k=>k!==q.a);i=pickR(o)}}
+    const c=q.type==='tf'?(i===1?'Doğru':'Yanlış'):q.type==='pic'?`${L[i]} şıkkı`:`${L[i]}, ${q.o[i]}`;
+    txt=pickR(LINES[who][(ok?Math.random()<.75:Math.random()<.3)?'sure':'unsure']).replace(/\{c\}/g,c)}
+  const w=P.wait[0]+Math.random()*(P.wait[1]-P.wait[0]);
+  setTimeout(()=>{if(tok!==S.chatTok||document.body.dataset.screen!=='play')return;
+    const t=$('#typing');if(t){t.className='bub them';t.removeAttribute('id');t.textContent=txt}
+    if(!S.lock){S.t0+=performance.now()-paused;tick();$('#answers').scrollIntoView({block:'nearest',behavior:'smooth'})}},w);
+}
 function tick(){
+  if(S.lock)return;
   const left=Math.max(0,S.dur-(performance.now()-S.t0));
   $('#tm').style.strokeDashoffset=String(CIRC*(1-left/S.dur));
   $('#ring').classList.toggle('low',left<4000);
@@ -553,8 +654,9 @@ function answer(v){
   let ok=false;
   if(v!==null){if(q.type==='tf')ok=(v===1)===q.a;else if(q.type==='write'){const g=norm(v);ok=!!g&&[q.a,...(q.alt||[])].some(a=>norm(a)===g)}else ok=v===q.a}
   let pts=0;
-  if(ok){S.combo++;pts=Math.round((100+Math.ceil(left/1000)*5)*(S.combo>=3?1.5:1));S.score+=pts}else S.combo=0;
-  S.ans.push({l:q.l,ok,pts});
+  if(ok){S.combo++;pts=Math.round((100+Math.ceil(left/1000)*5)*(S.combo>=3?1.5:1)*(S.used?.8:1));S.score+=pts}else S.combo=0;
+  S.ans.push({l:q.l,ok,pts,j:S.used||undefined});S.chatTok++;
+  document.querySelectorAll('#jokers .jbtn,#jbox .ct').forEach(b=>b.disabled=true);
   const opts=[...document.querySelectorAll('#answers .opt')];opts.forEach(b=>b.disabled=true);
   if(q.type==='write'){$('#win').disabled=true;$('#wf button').disabled=true}
   const sel=v===null?null:opts.find(b=>+b.dataset.i===v)||null;
@@ -579,7 +681,8 @@ function reveal(q,v,ok,pts,opts,sel){
   $('#shIcon').innerHTML=ok?'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
   $('#shH').textContent=ok?'Doğru':v===null?'Süre doldu':'Yanlış';
   $('#shPts').textContent=ok?'+'+pts:'';
-  $('#shBody').innerHTML=`${q.term?`<div class="term"><small>TERİM</small>${esc(q.term)}</div>`:''}${ok?'':`<p class="corr">Doğru cevap: <b>${esc(ansText(q))}</b></p>`}${q.x?`<p>${esc(q.x)}</p>`:''}${note}`;
+  const sp=typeof q.s==='string'&&q.s.trim()?q.s.trim():'';
+  $('#shBody').innerHTML=`${q.term?`<div class="term"><small>TERİM</small>${esc(q.term)}</div>`:''}${ok?'':`<p class="corr">Doğru cevap: <b>${esc(ansText(q))}</b></p>`}${sp?`<div class="spotb"><small>SPOT</small>${esc(sp)}</div>`:''}${q.x?`<p>${esc(q.x)}</p>`:''}${ok&&S.used?'<p class="jk">Joker kullandığın için puan %20 azaldı.</p>':''}${note}`;
   $('#next').textContent=S.i+1<S.set.questions.length?'Devam':'Sonucu gör';
   setTimeout(()=>$('#next').focus({preventScroll:true}),60);
 }
@@ -723,10 +826,10 @@ async function generate(btn){
 Ağırlık batın, toraks, baş-boyun ve kas-iskelet radyolojisinde; ayrıca görüntüleme fiziği, girişimsel radyoloji, radyoloji tarihi, işaretler, eponimler ve kontrast ajanlar. Nükleer tıp (PET, SPECT, sintigrafi, radyofarmasötik) konusunda HİÇ soru sorma.${weak.length?` Kullanıcının en çok yanlış yaptığı kategoriler: ${weak.join(', ')}; bunlara biraz ağırlık ver.`:''}
 Bu terimleri tekrar kullanma: ${used.join(', ')||'yok'}.
 KALİTE KURALLARI: (1) D ve Y harflerine asla "tf" sorusu verme. (2) Şıklar cevabı ele vermesin: bir mc sorusunda yalnızca doğru şıkkın o harfle başlaması yasak; tercihen dört şıkkın hepsi sorunun harfiyle başlasın, mümkün değilse terimi soru kökünde ver ve şıkları harften bağımsız bir boyutta sor. (3) TDK yazım ve noktalama kurallarına titizlikle uy (de/da ve ki ayrı; Röntgen'in, BT'de, MR'da, 1895'te; ondalıkta virgül); sonunda tüm metni yazım açısından gözden geçir. (4) En az 4 radyoloji tarihi sorusu. (5) En az 6 görüntüleme fiziği sorusu (X-ışını, BT, MR, ultrason, dozimetri; nükleer tıp yok), en az 2'si basit hesaplı (ters kare kanunu, Larmor, HVL gibi); hesabı açıklamada tek satırda göster. (7) En az 4 Abdomen, 4 Toraks, 3 Baş-boyun ve 4 Kas-iskelet sorusu; kategori adları "Abdomen", "Toraks", "Baş-boyun", "Kas-iskelet". Konusu o bölge olan girişimsel vakalar ve tarih soruları bu sayıma girer, ama her bölgeden en az 2 soru doğrudan o kategoride olsun. Nöroradyoloji, pediatri, mitoloji ve etimoloji toplamda en fazla 3. (6) En az 5 girişimsel radyoloji sorusu, kategori "Girişimsel": en az 2'si kısa vaka senaryosu (hasta, bulgu, soru: en uygun işlem, malzeme ya da komplikasyon yönetimi), en az 1'i malzeme (kateter ve kılavuz tel tipleri, French/gauge ölçüleri, kılıflar, embolizan ajanlar, stentler, biyopsi iğneleri, drenaj kateterleri), en az 1'i girişimsel radyoloji tarihi (Seldinger, Dotter, Grüntzig, Gianturco gibi), diğerleri teknik, endikasyon ya da komplikasyon.
-Soru tipleri: çoğu "mc" (4 şık), 5-6 tane "tf" (D ve Y hariç), 2-3 tane "write" (cevap tek kelime, Türkçe karakter içermesin), 1-2 tane "pic".
-Kullanılabilir görsel anahtarları (yalnızca bunlar): ${Object.keys(PICS).map(k=>k+'='+PICS[k].l).join(', ')}. "pic" tipinde o dizisi bu anahtarlardan 4 tanedir; uygun sorulara "pic" alanıyla soru görseli eklenebilir.
-SADECE şu JSON'u döndür: {"title":"kısa, akılda kalan set başlığı","questions":[{"l":"A","term":"Atlas","cat":"Mitoloji","type":"mc","q":"soru","o":["şık1","şık2","şık3","şık4"],"a":0,"x":"1-2 cümlelik spot bilgi"}]}
-Kurallar: mc ve pic için a = doğru şıkkın 0'dan başlayan indeksi (yerini karıştır); tf için a = true/false; write için a = cevap metni ve isteğe bağlı "alt":["kabul edilen diğer yazımlar"]; isteğe bağlı "t" = saniye (hesaplı sorulara 30-40). x alanı akılda kalıcı bir spot bilgi olsun. Sorular harf sırasıyla A'dan Z'ye.`;
+Ayrıca: (8) Resim ("pic") sorusu ve "pic" alanı KULLANMA. (9) Sorular radyolojiyi ve fiziğini öğretsin: neden ve nasıl sorusu sor, bariz ya da ezber trivia sorma ("power Doppler hangi cihazda kullanılır" gibi sorular yasak). En az 6 soru kısa olsun (soru kökü en fazla 10 kelime). (10) Hesaplı sorularda sayısal verileri soru metnine yazma; "d" alanında ver: [["B₀","1,5 T"],["γ","42,58 MHz/T"]]. Soru kökü kısa kalsın. (11) "h" = ipucu jokeri: formül gerektiren her soruda formülün kendisi (ör. "f = γ · B₀"); en az 15 soruda h olsun; h cevabı doğrudan söylemesin. (12) "s" = spot bilgi: her soruda zorunlu, 1-2 cümle, en fazla 160 karakter, hızlı tekrar kartı gibi özlü; soru metnini ya da açıklamayı aynen tekrar etmesin. "x" = neden doğru olduğunu anlatan 1-3 cümlelik açıklama (hesaplı sorularda hesap tek satırda).
+Soru tipleri: çoğu "mc" (4 şık), 5-6 tane "tf" (D ve Y hariç), 2-3 tane "write" (cevap tek kelime, Türkçe karakter içermesin).
+SADECE şu JSON'u döndür: {"title":"kısa, akılda kalan set başlığı","questions":[{"l":"A","term":"Atlas","cat":"Kas-iskelet","type":"mc","q":"soru","o":["şık1","şık2","şık3","şık4"],"a":0,"x":"açıklama","s":"kısa spot","h":"ipucu ya da formül","d":[["etiket","değer"]]}]}
+Kurallar: mc için a = doğru şıkkın 0'dan başlayan indeksi (yerini karıştır); tf için a = true/false; write için a = cevap metni ve isteğe bağlı "alt":["kabul edilen diğer yazımlar"]; isteğe bağlı "t" = saniye (hesaplı sorulara 30-40); h ve d isteğe bağlı. Sorular harf sırasıyla A'dan Z'ye.`;
   try{
     let v;try{v=await sample.json(prompt,{modelTier:'complex'})}catch(e){if(e&&e.code)throw e;const r=await sample(prompt,{modelTier:'complex'});v=JSON.parse(r.text.slice(r.text.indexOf('{'),r.text.lastIndexOf('}')+1))}
     const qs=(v?.questions||[]).filter(valid);
